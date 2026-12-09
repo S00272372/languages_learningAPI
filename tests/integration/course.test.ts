@@ -1,10 +1,13 @@
-import { describe, it, expect, afterAll } from "vitest";
+import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import request from "supertest";
 import Lesson from "../../src/models/lesson.model";
 import app from "../../src/app";
 import Course from "../../src/models/course.model";
+import { createTestUser, removeTestUser } from "../helpers/auth";
 
 let courseId: string;
+let token: string;
+let userEmail: string;
 
 const testCourse = {
     title: "German Beginner",
@@ -15,7 +18,14 @@ const testCourse = {
 
 describe("Course API", () => {
     
+    beforeAll(async () => {
+        const user = await createTestUser();
+        token = user.token;
+        userEmail = user.email;
+    });
+
     afterAll(async () => {
+        await removeTestUser(userEmail);
         if (courseId) {
             await Course.findByIdAndDelete(courseId);
         }
@@ -25,6 +35,7 @@ describe("Course API", () => {
     it("POST /api/courses should create a course", async () => {
         const response = await request(app)
             .post("/api/courses")
+            .set("Authorization", `Bearer ${token}`)
             .send(testCourse);
 
         expect(response.status).toBe(201);
@@ -37,6 +48,7 @@ describe("Course API", () => {
     it("POST /api/courses should reject invalid data", async () => {
         const response = await request(app)
             .post("/api/courses")
+            .set("Authorization", `Bearer ${token}`)
             .send({
                 title: "A",
                 description: "Hi",
@@ -75,6 +87,7 @@ describe("Course API", () => {
     it("PUT /api/courses/:id should update a course", async () => {
         const response = await request(app)
             .put(`/api/courses/${courseId}`)
+            .set("Authorization", `Bearer ${token}`)
             .send({
                 title: "German Beginner Updated",
                 description: "An updated beginner course for learning German.",
@@ -90,6 +103,7 @@ describe("Course API", () => {
     it("PUT /api/courses/:id should reject invalid data", async () => {
         const response = await request(app)
             .put(`/api/courses/${courseId}`)
+            .set("Authorization", `Bearer ${token}`)
             .send({
                 title: "A",
                 description: "Hi",
@@ -104,6 +118,7 @@ describe("Course API", () => {
     it("PUT /api/courses/:id should return 404 for missing course", async () => {
         const response = await request(app)
             .put("/api/courses/000000000000000000000000")
+            .set("Authorization", `Bearer ${token}`)
             .send(testCourse);
 
         expect(response.status).toBe(404);
@@ -113,6 +128,7 @@ describe("Course API", () => {
     it("DELETE /api/courses/:id should delete a course", async () => {
         const createResponse = await request(app)
             .post("/api/courses")
+            .set("Authorization", `Bearer ${token}`)
             .send({
                 title: "Temporary Course",
                 description: "Temporary course used for testing.",
@@ -123,7 +139,8 @@ describe("Course API", () => {
         const temporaryId = createResponse.body._id;
 
         const response = await request(app)
-            .delete(`/api/courses/${temporaryId}`);
+            .delete(`/api/courses/${temporaryId}`)
+            .set("Authorization", `Bearer ${token}`);
 
         expect(response.status).toBe(200);
         expect(response.body.message).toBe(
@@ -133,6 +150,7 @@ describe("Course API", () => {
         it("DELETE /api/courses/:id should also delete the lessons of that course", async () => {
         const courseResponse = await request(app)
             .post("/api/courses")
+            .set("Authorization", `Bearer ${token}`)
             .send({
                 title: "Course With Lessons",
                 description: "Course used to test deleting lessons.",
@@ -144,6 +162,7 @@ describe("Course API", () => {
 
         await request(app)
             .post("/api/lessons")
+            .set("Authorization", `Bearer ${token}`)
             .send({
                 title: "Lesson In Course",
                 content: "This lesson should be deleted with its course.",
@@ -151,7 +170,8 @@ describe("Course API", () => {
             });
 
         const response = await request(app)
-            .delete(`/api/courses/${parentId}`);
+            .delete(`/api/courses/${parentId}`)
+            .set("Authorization", `Bearer ${token}`);
 
         expect(response.status).toBe(200);
 
@@ -161,7 +181,8 @@ describe("Course API", () => {
 
     it("DELETE /api/courses/:id should return 404 for missing course", async () => {
         const response = await request(app)
-            .delete("/api/courses/000000000000000000000000");
+            .delete("/api/courses/000000000000000000000000")
+            .set("Authorization", `Bearer ${token}`);
 
         expect(response.status).toBe(404);
         expect(response.body.message).toBe("Course not found");

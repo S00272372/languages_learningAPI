@@ -3,12 +3,19 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";import reques
 import app from "../../src/app";
 import Lesson from "../../src/models/lesson.model";
 import Course from "../../src/models/course.model";
+import { createTestUser, removeTestUser } from "../helpers/auth";
 
 describe("Lesson API", () => {
     let courseId: string;
     let lessonId: string;
+    let token: string;
+    let userEmail: string;
 
     beforeAll(async () => {
+        const user = await createTestUser();
+        token = user.token;
+        userEmail = user.email;
+
         const course = await Course.create({
             title: "Test Spanish Course",
             description: "Course created for integration testing",
@@ -20,6 +27,8 @@ describe("Lesson API", () => {
     });
 
     afterAll(async () => {
+        await removeTestUser(userEmail);
+
         if (lessonId) {
             await Lesson.findByIdAndDelete(lessonId);
         }
@@ -32,6 +41,7 @@ describe("Lesson API", () => {
     it("POST /api/lessons should create a lesson", async () => {
         const response = await request(app)
             .post("/api/lessons")
+            .set("Authorization", `Bearer ${token}`)
             .send({
                 title: "Basic Spanish Greetings",
                 content: "In this lesson students learn common Spanish greetings and introductions.",
@@ -48,6 +58,7 @@ describe("Lesson API", () => {
     it("POST /api/lessons should reject invalid data", async () => {
         const response = await request(app)
             .post("/api/lessons")
+            .set("Authorization", `Bearer ${token}`)
             .send({
                 title: "x",
                 content: "short",
@@ -85,6 +96,7 @@ describe("Lesson API", () => {
     it("PUT /api/lessons/:id should update a lesson", async () => {
         const response = await request(app)
             .put(`/api/lessons/${lessonId}`)
+            .set("Authorization", `Bearer ${token}`)
             .send({
                 title: "Updated Spanish Greetings",
                 content: "Updated content for the Spanish greetings lesson.",
@@ -98,6 +110,7 @@ describe("Lesson API", () => {
     it("PUT /api/lessons/:id should reject invalid data", async () => {
         const response = await request(app)
             .put(`/api/lessons/${lessonId}`)
+            .set("Authorization", `Bearer ${token}`)
             .send({
                 title: "x",
                 content: "short",
@@ -111,6 +124,7 @@ describe("Lesson API", () => {
     it("PUT /api/lessons/:id should return 404 for missing lesson", async () => {
         const response = await request(app)
             .put("/api/lessons/000000000000000000000000")
+            .set("Authorization", `Bearer ${token}`)
             .send({
                 title: "Updated Lesson",
                 content: "This is updated lesson content.",
@@ -124,6 +138,7 @@ describe("Lesson API", () => {
     it("DELETE /api/lessons/:id should delete a lesson", async () => {
         const createResponse = await request(app)
             .post("/api/lessons")
+            .set("Authorization", `Bearer ${token}`)
             .send({
                 title: "Lesson To Delete",
                 content: "This lesson will be deleted during the test.",
@@ -135,7 +150,8 @@ describe("Lesson API", () => {
         const deleteId = createResponse.body._id;
 
         const response = await request(app)
-            .delete(`/api/lessons/${deleteId}`);
+            .delete(`/api/lessons/${deleteId}`)
+            .set("Authorization", `Bearer ${token}`);
 
         expect(response.status).toBe(200);
         expect(response.body.message).toBe("Lesson deleted successfully");
@@ -143,7 +159,8 @@ describe("Lesson API", () => {
 
     it("DELETE /api/lessons/:id should return 404 for missing lesson", async () => {
         const response = await request(app)
-            .delete("/api/lessons/000000000000000000000000");
+            .delete("/api/lessons/000000000000000000000000")
+            .set("Authorization", `Bearer ${token}`);
 
         expect(response.status).toBe(404);
         expect(response.body.message).toBe("Lesson not found");
