@@ -7,6 +7,7 @@ import {
     deleteCourse
 } from "../controllers/course.controller";
 import { validate } from "../middleware/validate.middleware";
+import { authenticateJWT } from "../middleware/auth.middleware";
 import {
     createCourseZSchema,
     updateCourseZSchema,
@@ -17,8 +18,8 @@ const router = Router();
 
 router.get("/", getCourses);
 router.get("/:id", validate(courseParamsSchema), getCourseById);
-router.post("/", validate(createCourseZSchema), createCourse);
-router.put("/:id", validate(updateCourseZSchema), updateCourse);
-router.delete("/:id", validate(courseParamsSchema), deleteCourse);
+router.post("/", authenticateJWT, validate(createCourseZSchema), createCourse);
+router.put("/:id", authenticateJWT, validate(updateCourseZSchema), updateCourse);
+router.delete("/:id", authenticateJWT, validate(courseParamsSchema), deleteCourse);
 
 export default router;

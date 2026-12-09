@@ -88,6 +88,8 @@ export const getCourseById = async (req: Request, res: Response): Promise<void> 
  *     summary: Create a new course
  *     tags:
  *       - Courses
+ *     security:
+ *       - BearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -137,6 +139,8 @@ export const createCourse = async (req: Request, res: Response): Promise<void> =
  *     summary: Update a course
  *     tags:
  *       - Courses
+ *     security:
+ *       - BearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -195,6 +199,8 @@ export const updateCourse = async (req: Request, res: Response): Promise<void> =
  *     summary: Delete a course and all of its lessons
  *     tags:
  *       - Courses
+ *     security:
+ *       - BearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id

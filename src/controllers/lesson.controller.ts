@@ -87,6 +87,8 @@ export const getLessonById = async (
  *     summary: Create a new lesson
  *     tags:
  *       - Lessons
+ *     security:
+ *       - BearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -135,6 +137,8 @@ export const createLesson = async (
  *     summary: Update a lesson
  *     tags:
  *       - Lessons
+ *     security:
+ *       - BearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id
@@ -192,6 +196,8 @@ export const updateLesson = async (
  *     summary: Delete a lesson
  *     tags:
  *       - Lessons
+ *     security:
+ *       - BearerAuth: []
  *     parameters:
  *       - in: path
  *         name: id

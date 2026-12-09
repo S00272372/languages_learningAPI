@@ -1,0 +1,60 @@
+@endpoint = http://localhost:3000/api
+
+### register the first user
+POST {{endpoint}}/auth/register HTTP/1.1
+content-type: application/json
+
+{
+    "name": "Artem",
+    "email": "artem@example.com",
+    "password": "my long test password"
+}
+
+### register the same email again, expect 409
+POST {{endpoint}}/auth/register HTTP/1.1
+content-type: application/json
+
+{
+    "name": "Artem",
+    "email": "artem@example.com",
+    "password": "my long test password"
+}
+
+### register with bad data, expect 400
+POST {{endpoint}}/auth/register HTTP/1.1
+content-type: application/json
+
+{
+    "name": "",
+    "email": "not-an-email",
+    "password": "123"
+}
+
+### login
+# @name login
+POST {{endpoint}}/auth/login HTTP/1.1
+content-type: application/json
+
+{
+    "email": "artem@example.com",
+    "password": "my long test password"
+}
+
+### login with the wrong password, expect 401
+POST {{endpoint}}/auth/login HTTP/1.1
+content-type: application/json
+
+{
+    "email": "artem@example.com",
+    "password": "wrong password"
+}
+
+###
+@accessToken = {{login.response.body.token}}
+
+### protected route with a valid token, expect 200
+GET {{endpoint}}/auth/me HTTP/1.1
+Authorization: Bearer {{accessToken}}
+
+### protected route with no token, expect 401
+GET {{endpoint}}/auth/me HTTP/1.1
