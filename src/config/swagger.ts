@@ -17,6 +17,13 @@ const options: swaggerJSDoc.Options = {
         ],
 
         components: {
+        securitySchemes: {
+        BearerAuth: {
+        type: "http",
+        scheme: "bearer",
+        bearerFormat: "JWT"
+    }
+},
             schemas: {
                 Course: {
                     type: "object",

@@ -6,6 +6,7 @@ import courseRoutes from "./routes/course.routes";
 import lessonRoutes from "./routes/lesson.routes";
 import { errorHandler } from "./middleware/error.middleware";
 import cors from "cors";
+import authRoutes from "./routes/auth.routes";
 
 const app: Application = express();
 app.use(cors());
@@ -25,6 +26,7 @@ app.use((req, _res, next) => {
 
 app.use("/api/courses", courseRoutes);
 app.use("/api/lessons", lessonRoutes);
+app.use("/api/auth", authRoutes);
 
 app.get("/", (_req: Request, res: Response) => {
     res.json({
