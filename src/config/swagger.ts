@@ -79,7 +79,8 @@ const options: swaggerJSDoc.Options = {
     },
 
     apis: [
-        "./src/controllers/*.ts"
+        "./src/controllers/*.ts",
+        "./src/routes/*.ts"
     ]
 };
 
