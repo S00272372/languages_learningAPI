@@ -10,6 +10,16 @@ content-type: application/json
     "password": "my long test password"
 }
 
+### register the second user
+POST {{endpoint}}/auth/register HTTP/1.1
+content-type: application/json
+
+{
+    "name": "Second User",
+    "email": "second@example.com",
+    "password": "my second test password"
+}
+
 ### register the same email again, expect 409
 POST {{endpoint}}/auth/register HTTP/1.1
 content-type: application/json
@@ -58,3 +68,26 @@ Authorization: Bearer {{accessToken}}
 
 ### protected route with no token, expect 401
 GET {{endpoint}}/auth/me HTTP/1.1
+
+### protected route with no token, expect 401
+POST {{endpoint}}/courses HTTP/1.1
+content-type: application/json
+
+{
+    "title": "Auth demo course",
+    "description": "A course made to test the token.",
+    "language": "Spanish",
+    "level": "A1"
+}
+
+### protected route with a valid token, expect 201
+POST {{endpoint}}/courses HTTP/1.1
+content-type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+    "title": "Auth demo course",
+    "description": "A course made to test the token.",
+    "language": "Spanish",
+    "level": "A1"
+}
